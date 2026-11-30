@@ -28,6 +28,7 @@ header{background:var(--azul);color:#fff;padding:14px 16px 0}
 select,.chip{font-size:14px;border-radius:10px;border:0;padding:11px 12px;background:#fff;color:var(--texto)}
 .chip{cursor:pointer;font-weight:600;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--amarelo);color:var(--azul)}
+.chip.bfbtn{background:#111;color:#FFC107;border-color:#111;font-weight:800}.chip.bfbtn[aria-pressed=true]{background:#FFC107;color:#111}
 main{max-width:1100px;margin:0 auto;padding:12px 16px 90px}
 .info{color:var(--suave);font-size:13.5px;margin:4px 0 10px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(13,43,110,.08)}
@@ -81,7 +82,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--suave);fon
     <input id="q" type="text" enterkeyhint="search" placeholder="Buscar produto ou código (ex.: caju, açafrão, pote)" autocomplete="off" aria-label="Buscar produto">
     <button id="limpa" aria-label="Limpar busca">×</button></label>
   <select id="cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
-  <button class="chip" id="promo" aria-pressed="false">★ Promoções (29)</button>
+  <button class="chip" id="promo" aria-pressed="false">★ Promoções (29)</button><button class="chip bfbtn" id="bfb" aria-pressed="false">🖤 BLACK FRIDAY (7)</button>
 </div></div>
 <main>
   <div class="info" id="info"></div>
@@ -106,14 +107,15 @@ lista=document.getElementById("lista"),info=document.getElementById("info"),vazi
 C.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;cat.appendChild(o)});
 const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 function render(){
-  const termos=norm(q.value.trim()).split(/\s+/).filter(Boolean),g=cat.value,so=promo.getAttribute("aria-pressed")==="true";
-  const r=D.filter(i=>(!g||i.g===g)&&(!so||i.pr)&&termos.every(t=>i.k.includes(t)));
+  const termos=norm(q.value.trim()).split(/\s+/).filter(Boolean),g=cat.value,so=promo.getAttribute("aria-pressed")==="true",bfb=document.getElementById("bfb"),sb=!!bfb&&bfb.getAttribute("aria-pressed")==="true";
+  const r=D.filter(i=>(!g||i.g===g)&&(!so||i.pr)&&(!sb||i.bf)&&termos.every(t=>i.k.includes(t)));
   lista.innerHTML=r.map(i=>`<tr class="${i.pr?"temp":(i.bf?"bf":"")}"><td class="c">${esc(i.c)}</td><td class="p">${esc(i.p)}</td><td class="x${i.e?" s":""}">${esc(i.x)}${i.e?'<span class="sx"> (saco)</span>':""}</td><td class="v">${brl(i.v)}</td><td class="a">${brl(i.a)}</td><td class="t">${brl(i.t)}</td><td class="pr${i.e?" s":""}">${i.pr?"<b>"+brl(i.pr)+"</b>":""}</td></tr>`).join("");
   vazio.hidden=r.length>0;limpa.style.display=q.value?"block":"none";
-  info.textContent=(termos.length||g||so)?`${r.length} de ${D.length} produtos`:`${D.length} produtos · digite para buscar`;
+  info.textContent=(termos.length||g||so||sb)?`${r.length} de ${D.length} produtos`:`${D.length} produtos · digite para buscar`;
 }
 let t;q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(render,80)});
 cat.addEventListener("change",render);
+{const b=document.getElementById("bfb");if(b)b.addEventListener("click",()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");render()});}
 promo.addEventListener("click",()=>{promo.setAttribute("aria-pressed",promo.getAttribute("aria-pressed")==="true"?"false":"true");render()});
 limpa.addEventListener("click",e=>{e.preventDefault();q.value="";render();q.focus()});
 render();
